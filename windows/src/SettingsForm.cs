@@ -428,6 +428,7 @@ namespace SilkyScroll
         Label lblStatus, lblPad, lblKnob, lblInstall;
         Button btnInstall, btnUninstall, btnOpenPlace, btnReset;
         ListView lvPlaces;
+        ToolTip copyTip; // the short "Copied" note after a click on a path
         InfoIcon installInfo;
         ProfilesTab profilesTab;
         Button btnApply, btnDiscard;
@@ -619,6 +620,21 @@ namespace SilkyScroll
             lvPlaces.Margin = new Padding(3, 2, 3, 4);
             lvPlaces.SelectedIndexChanged += delegate { btnOpenPlace.Enabled = PlacePath() != ""; };
             lvPlaces.DoubleClick += delegate { OpenPlace(); };
+            // A click copies the row's path; so does Ctrl+C.
+            copyTip = new ToolTip();
+            lvPlaces.MouseClick += delegate(object sender, MouseEventArgs e)
+            {
+                if (e.Button != MouseButtons.Left) return;
+                ListViewItem it = lvPlaces.GetItemAt(e.X, e.Y);
+                if (it != null) CopyPlace(it, new Point(e.X + m.Em / 2, e.Y + m.Em));
+            };
+            lvPlaces.KeyDown += delegate(object sender, KeyEventArgs e)
+            {
+                if (!e.Control || e.KeyCode != Keys.C || lvPlaces.SelectedItems.Count == 0) return;
+                ListViewItem it = lvPlaces.SelectedItems[0];
+                CopyPlace(it, new Point(it.Bounds.Left + m.Em, it.Bounds.Bottom + 2));
+                e.Handled = e.SuppressKeyPress = true;
+            };
             inst.Full(lvPlaces);
             FlowLayoutPanel instButtons = new FlowLayoutPanel();
             instButtons.AutoSize = true;
@@ -816,8 +832,9 @@ namespace SilkyScroll
             {
                 ListViewItem it = new ListViewItem(row[0]);
                 it.SubItems.Add(row[1]);
-                it.Tag = row[2];
-                it.ToolTipText = row[1];
+                it.Tag = row;
+                string hint = CopyText(row) == "" ? "" : row[2] != "" ? L.T("Click to copy. Double-click to open.") : L.T("Click to copy.");
+                it.ToolTipText = hint == "" ? row[1] : row[1] + "\r\n" + hint;
                 if (row[2] == "") it.ForeColor = SystemColors.GrayText;
                 lvPlaces.Items.Add(it);
             }
@@ -825,7 +842,26 @@ namespace SilkyScroll
             btnOpenPlace.Enabled = false;
         }
 
-        string PlacePath() { return lvPlaces.SelectedItems.Count > 0 ? (string)lvPlaces.SelectedItems[0].Tag : ""; }
+        string PlacePath() { return lvPlaces.SelectedItems.Count > 0 ? ((string[])lvPlaces.SelectedItems[0].Tag)[2] : ""; }
+
+        // What a click on a row copies: its path or registry key, or "" for a row that only says "none" or "off".
+        static string CopyText(string[] row)
+        {
+            string where = row[1];
+            if (where.IndexOf('\\') < 0) return "";
+            int arrow = where.IndexOf(" \u2192 "); // "...\Run → SilkyScroll": the key, without the value name
+            return arrow > 0 ? where.Substring(0, arrow) : where;
+        }
+
+        void CopyPlace(ListViewItem it, Point at)
+        {
+            string text = CopyText((string[])it.Tag);
+            if (text == "") return;
+            string note;
+            try { Clipboard.SetDataObject(text, true, 5, 100); note = "\u2713 " + L.T("Copied"); }
+            catch (Exception ex) { note = L.T("Could not copy: ") + ex.Message; }
+            copyTip.Show(note, lvPlaces, at, 1500);
+        }
 
         void OpenPlace()
         {

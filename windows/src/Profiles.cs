@@ -29,7 +29,11 @@ namespace SilkyScroll
         // What Settings.ProfilesFolder holds for a folder: "" for the default one, so it follows %APPDATA%.
         public static string SettingFor(string folder)
         {
-            return SameFolder(folder, DefaultFolder) ? "" : Path.GetFullPath(folder);
+            if (SameFolder(folder, DefaultFolder)) return "";
+            string full = Path.GetFullPath(folder);
+            // no trailing backslash, except for a drive's root ("D:\")
+            if (full.Length > Path.GetPathRoot(full).Length) full = full.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            return full;
         }
 
         public static bool SameFolder(string a, string b)

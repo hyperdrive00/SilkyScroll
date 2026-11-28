@@ -111,6 +111,8 @@ namespace SilkyScroll
             AddText(L.T("Uninstall SilkyScroll?"), true);
             AddText(L.F("This closes SilkyScroll and removes:\n• the program: {0}\n• the Start menu shortcut\n• the start-with-Windows entry\n• the entry in Windows Settings → Apps\nScrolling goes back to how Windows normally does it.", Installer.InstallDir));
             deleteSettings = AddCheck(L.F("Also delete my settings and saved profiles ({0}). They go to the Recycle Bin.", Settings.FolderPath));
+            // Profiles in a folder of the user's own (for example one that syncs between PCs) are never deleted.
+            if (Profiles.CustomFolder.Length > 0) AddText(L.F("Your profiles in {0} are kept.", Profiles.Folder), false, true);
             Label keep = AddText(L.T("If you keep them, installing SilkyScroll again later brings your settings back."), false, true);
             deleteSettings.CheckedChanged += delegate { keep.Visible = !deleteSettings.Checked; };
             Button cancel = AddButton(L.T("Cancel"), DialogResult.Cancel);

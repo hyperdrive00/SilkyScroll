@@ -368,6 +368,34 @@ namespace SilkyScroll
             Check(Profiles.Problem("Gaming") == null && Profiles.Problem("Work 2") == null && Profiles.Problem("") != null
                   && Profiles.Problem("a/b") != null && Profiles.Problem("CON") != null && Profiles.Problem("x.") != null,
                 "profile names: normal names pass; empty, slashes, reserved names and a trailing dot are refused");
+            // Profiles folder: a folder of the user's own is kept in the settings file (not in profiles); the default is "".
+            Settings pf = new Settings(); pf.ProfilesFolder = @"D:\Sync\SilkyScroll profiles\";
+            pf.Sanitize();
+            File.WriteAllText(tmp, pf.ToText());
+            Settings pf2 = Settings.LoadFrom(tmp);
+            File.Delete(tmp);
+            Settings pfDefault = new Settings(); pfDefault.ProfilesFolder = Profiles.DefaultFolder.ToUpperInvariant() + "\\";
+            pfDefault.Sanitize();
+            Check(pf2.ProfilesFolder == @"D:\Sync\SilkyScroll profiles" && !pf.ProfileText().Contains("ProfilesFolder") && pfDefault.ProfilesFolder == ""
+                  && new Settings().ProfilesFolder == "" && Profiles.SameFolder(@"C:\A\b\", @"c:\a\B"),
+                "profiles folder: a chosen folder is saved in the settings; the default folder is saved as \"\"; folders compare without case or a trailing \\");
+            // In a folder of the user's own, only profile files are listed; moving keeps a profile whose name is taken.
+            string fa = Path.Combine(Path.GetTempPath(), "silkyscroll-selftest-a"), fb = Path.Combine(Path.GetTempPath(), "silkyscroll-selftest-b");
+            foreach (string d in new[] { fa, fb }) { if (Directory.Exists(d)) Directory.Delete(d, true); Directory.CreateDirectory(d); }
+            File.WriteAllText(Path.Combine(fa, "Work.ini"), ps1.ProfileText());
+            File.WriteAllText(Path.Combine(fa, "Game.ini"), ps1.ProfileText());
+            File.WriteAllText(Path.Combine(fa, "other app.ini"), "[Window]\r\nWidth=800\r\n");
+            string hidden = Path.Combine(fa, "desktop.ini");
+            File.WriteAllText(hidden, "Mouse.Enabled=True\r\n");
+            File.SetAttributes(hidden, FileAttributes.Hidden | FileAttributes.System);
+            File.WriteAllText(Path.Combine(fb, "Game.ini"), ps1.ProfileText());
+            string listed = string.Join(",", Profiles.NamesIn(fa).ToArray());
+            string stayed = string.Join(",", Profiles.Move(new[] { "Work", "Game" }, fa, fb).ToArray());
+            bool moved = File.Exists(Path.Combine(fb, "Work.ini")) && !File.Exists(Path.Combine(fa, "Work.ini")) && File.Exists(Path.Combine(fa, "Game.ini"));
+            File.SetAttributes(hidden, FileAttributes.Normal);
+            foreach (string d in new[] { fa, fb }) Directory.Delete(d, true);
+            Check(listed == "Game,Work" && stayed == "Game" && moved,
+                "profiles in a chosen folder: other .ini files and desktop.ini are not listed; moving skips a name the new folder already has (listed " + listed + ", stayed " + stayed + ")");
             Check(fresh.ToText() == fresh.Clone().ToText() && ps1.ToText() != fresh.ToText(), "changed settings are detected (for the Apply button)");
             // Tooltips: long explanations are wrapped into short lines, without losing words (English and Chinese).
             string en = "Only a short, quick flick glides; scrolling fast for longer than \"Max flick length\" is continuous scrolling: boost only, and it stops when you stop.";
