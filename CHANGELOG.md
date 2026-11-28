@@ -7,6 +7,8 @@ Versions before 1.0.8 were not published. They are listed for reference.
 - Windows: the program file now carries its name and version (in its Properties → Details).
 - Releases can be code-signed through SignPath Foundation; see the [code signing policy](CODE_SIGNING_POLICY.md). Each release's notes say whether its Windows download is signed.
 - The README demo is a GIF, so it plays on GitHub.
+- Windows: **Save current as new…** and **Import…** open your profiles folder. Save a profile in another folder (for example one that syncs between PCs) and SilkyScroll keeps your profiles there from now on; it offers to move the others, and **Settings → General** shows the new folder. **Import…** now also loads the profile you pick.
+- Windows: in **Settings → General → Installation and files**, click a row to copy its path (or press Ctrl+C). A short "Copied" note confirms it.
 
 ## 1.0.8
 

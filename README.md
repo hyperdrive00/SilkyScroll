@@ -61,7 +61,10 @@ Get the latest version from the [Releases](../../releases) page. Each release li
 ### Install
 
 1. Download `SilkyScroll.exe` and double-click it.
-2. If Windows shows **Windows protected your PC**, select **More info**, then **Run anyway**. Windows shows this for programs that aren't code-signed, or that few people have downloaded yet. Each release's notes say whether its download is signed; see the [code signing policy](#code-signing-policy).
+2. Windows shows a blue **Windows protected your PC** window when you open it. This is expected for a program that few people have downloaded. If the download isn't code-signed, the window also says **Unknown publisher**. Each release's notes say whether its download is signed; see the [code signing policy](#code-signing-policy). To open SilkyScroll:
+   1. Select **More info**.
+   2. Check that **App** says `SilkyScroll.exe`.
+   3. Select **Run anyway**.
 3. SilkyScroll asks whether to install it for your Windows user:
    - **Install** copies the program to your user folder and adds it to the Start menu and to **Windows Settings → Apps**. No administrator rights are needed. Tick **Start SilkyScroll when Windows starts** if you want that; it's off unless you tick it.
    - **Run without installing** runs it from where it is. You can install later in **Settings → General**.
@@ -95,10 +98,12 @@ In **Settings → General → Startup and closing**, under **When I close this w
 ### Save and switch profiles
 
 1. Set up the **Mouse** tab the way you like and select **Apply**.
-2. On the **Profiles** tab, select **Save current as new…** and type a name.
+2. On the **Profiles** tab, select **Save current as new…**, type a name, and select **Save**.
 3. To switch, right-click the tray icon, then select **Profile** and a profile name.
 
-A profile holds the **Mouse** (and **Knob**) settings only. Language, startup and the other **General** options stay as they are. **Delete…** moves a profile to the Recycle Bin. **Export…** and **Import…** copy profiles between PCs, and to or from a Mac.
+A profile holds the **Mouse** (and **Knob**) settings only. Language, startup and the other **General** options stay as they are. **Delete…** moves a profile to the Recycle Bin. **Export…** and **Import…** copy profiles between PCs, and to or from a Mac. **Import…** also loads the profile you pick.
+
+The **Save** and **Import** dialogs open in your profiles folder. To keep your profiles somewhere else, for example in a folder that syncs between PCs, save a profile in that folder. SilkyScroll keeps your profiles there from now on, shows the folder in **Settings → General → Installation and files**, and offers to move your other profiles there.
 
 ### Calibrate
 
@@ -111,18 +116,18 @@ A profile holds the **Mouse** (and **Knob**) settings only. Language, startup an
 ### Uninstall
 
 1. Open **Settings → General → Installation and files** and select **Uninstall…**, or go to **Windows Settings → Apps → SilkyScroll** and select **Uninstall**.
-2. SilkyScroll lists what it removes. To also remove your settings and profiles, tick **Also delete my settings and saved profiles**. They go to the Recycle Bin.
+2. SilkyScroll lists what it removes. To also remove your settings and profiles, tick **Also delete my settings and saved profiles**. They go to the Recycle Bin. Profiles in a folder you chose yourself are not deleted.
 3. Select **Uninstall**.
 
 ### Where SilkyScroll puts things
 
-**Settings → General → Installation and files** lists these with their real paths.
+**Settings → General → Installation and files** lists these with their real paths. Click a row to copy its path, or double-click it to open it.
 
 | What | Where |
 |---|---|
 | Program | `%LOCALAPPDATA%\Programs\SilkyScroll\SilkyScroll.exe` |
 | Settings | `%APPDATA%\SilkyScroll\settings.ini` |
-| Saved profiles | `%APPDATA%\SilkyScroll\profiles\` |
+| Saved profiles | `%APPDATA%\SilkyScroll\profiles\`, or the folder you saved them in |
 | Start menu shortcut | `%APPDATA%\Microsoft\Windows\Start Menu\Programs\SilkyScroll.lnk` |
 | Start with Windows (only if you turn it on) | Registry: `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`, value `SilkyScroll` |
 | Entry in Windows Settings → Apps | Registry: `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\SilkyScroll` |

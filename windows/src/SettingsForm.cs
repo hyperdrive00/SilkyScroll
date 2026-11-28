@@ -622,9 +622,12 @@ namespace SilkyScroll
             lvPlaces.DoubleClick += delegate { OpenPlace(); };
             // A click copies the row's path; so does Ctrl+C.
             copyTip = new ToolTip();
-            lvPlaces.MouseClick += delegate(object sender, MouseEventArgs e)
+            copyTip.ShowAlways = true;
+            // MouseDown, not MouseClick: the list reports its clicks from where the pointer is when Windows gets
+            // round to it, which can be a different row.
+            lvPlaces.MouseDown += delegate(object sender, MouseEventArgs e)
             {
-                if (e.Button != MouseButtons.Left) return;
+                if (e.Button != MouseButtons.Left || e.Clicks > 1) return;
                 ListViewItem it = lvPlaces.GetItemAt(e.X, e.Y);
                 if (it != null) CopyPlace(it, new Point(e.X + m.Em / 2, e.Y + m.Em));
             };

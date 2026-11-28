@@ -61,7 +61,10 @@ SilkyScroll 让你现有的鼠标也能拥有像罗技 MX Master 这类高端鼠
 ### 安装
 
 1. 下载 `SilkyScroll.exe` 并双击运行。
-2. 如果 Windows 显示“Windows 已保护你的电脑”，请点“更多信息”，再点“仍要运行”。没有代码签名、或下载的人还不多的程序都会出现这个提示。每个版本的说明都会写明它的下载是否已签名；见[代码签名策略（Code signing policy）](#代码签名策略code-signing-policy)。
+2. 打开时，Windows 会显示蓝色的“Windows 已保护你的电脑”窗口。下载的人还不多的程序都会这样，属于正常情况。如果下载的文件没有代码签名，窗口还会显示“未知发布者”。每个版本的说明都会写明它的下载是否已签名；见[代码签名策略（Code signing policy）](#代码签名策略code-signing-policy)。要打开 SilkyScroll：
+   1. 点“更多信息”。
+   2. 确认“应用”一栏是 `SilkyScroll.exe`。
+   3. 点“仍要运行”。
 3. SilkyScroll 会询问是否为当前 Windows 用户安装：
    - **安装**：把程序复制到你的用户文件夹，并添加到开始菜单和“Windows 设置 → 应用”。不需要管理员权限。如果需要开机启动，请勾选“Windows 启动时运行 SilkyScroll”；不勾选就不会开机启动。
    - **不安装，直接运行**：从当前位置运行。以后可以在“设置 → 通用”中安装。
@@ -95,10 +98,12 @@ SilkyScroll 在任务栏右下角的托盘中运行。如果看不到它的图�
 ### 保存和切换配置
 
 1. 在“鼠标”页调整好设置，然后点“应用”。
-2. 在“配置”页点“将当前设置另存为…”，输入一个名称。
+2. 在“配置”页点“将当前设置另存为…”，输入一个名称，再点“保存”。
 3. 切换时，右键单击托盘图标，选择“配置”，再选一个配置名称。
 
-配置只包含“鼠标”（和“旋钮”）页的设置。语言、开机启动和其他“通用”选项不会改变。“删除…”会把配置移到回收站。“导出…”和“导入…”可以在电脑之间、或与 Mac 之间复制配置。
+配置只包含“鼠标”（和“旋钮”）页的设置。语言、开机启动和其他“通用”选项不会改变。“删除…”会把配置移到回收站。“导出…”和“导入…”可以在电脑之间、或与 Mac 之间复制配置。“导入…”还会载入你选择的配置。
+
+保存和导入的对话框会直接打开你的配置文件夹。如果想把配置放在别的地方，例如在多台电脑间同步的文件夹，只要把一个配置保存到那个文件夹即可。之后 SilkyScroll 会把配置都保存在那里，在“设置 → 通用 → 安装和文件”中显示这个文件夹，并询问是否把其他配置也移过去。
 
 ### 校准
 
@@ -109,18 +114,18 @@ SilkyScroll 在任务栏右下角的托盘中运行。如果看不到它的图�
 ### 卸载
 
 1. 打开“设置 → 通用 → 安装和文件”，点“卸载…”；或者打开“Windows 设置 → 应用 → SilkyScroll”，点“卸载”。
-2. SilkyScroll 会列出要删除的内容。如果也想删除设置和配置，请勾选“同时删除我的设置和已保存的配置”，它们会被移到回收站。
+2. SilkyScroll 会列出要删除的内容。如果也想删除设置和配置，请勾选“同时删除我的设置和已保存的配置”，它们会被移到回收站。保存在你自己选择的文件夹中的配置不会被删除。
 3. 点“卸载”。
 
 ### SilkyScroll 在电脑上放了什么
 
-“设置 → 通用 → 安装和文件”会显示以下各项的实际路径。
+“设置 → 通用 → 安装和文件”会显示以下各项的实际路径。单击某一行可复制它的路径，双击可打开。
 
 | 项目 | 位置 |
 |---|---|
 | 程序 | `%LOCALAPPDATA%\Programs\SilkyScroll\SilkyScroll.exe` |
 | 设置 | `%APPDATA%\SilkyScroll\settings.ini` |
-| 已保存的配置 | `%APPDATA%\SilkyScroll\profiles\` |
+| 已保存的配置 | `%APPDATA%\SilkyScroll\profiles\`，或你保存配置时选择的文件夹 |
 | 开始菜单快捷方式 | `%APPDATA%\Microsoft\Windows\Start Menu\Programs\SilkyScroll.lnk` |
 | 开机启动（仅在你开启时） | 注册表：`HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`，值 `SilkyScroll` |
 | “Windows 设置 → 应用”中的条目 | 注册表：`HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\SilkyScroll` |
