@@ -8,9 +8,7 @@ SilkyScroll 让你现有的鼠标也能拥有像罗技 MX Master 这类高端鼠
 
 适用于 Windows 10 和 11。仓库中也包含 macOS 版本，但**尚未在真实的 Mac 上测试过**。
 
-![SilkyScroll 设置窗口：鼠标页，包含平滑度、速度加成和惯性滑动](images/screenshot-mouse.png)
-
-**[▶ 观看 10 秒演示视频](images/demo.mp4)**
+![SilkyScroll 演示：在“在这里试试”列表中平滑滚动、速度加成和惯性滑动](images/demo.png)
 
 ## 功能
 
@@ -76,6 +74,8 @@ SilkyScroll 在任务栏右下角的托盘中运行。如果看不到它的图�
 - 右键单击图标可以使用：“设置…”、“SilkyScroll 开启”（开启或关闭）、“配置”（切换配置）、“开机启动”和“退出”。
 
 也可以从开始菜单搜索 **SilkyScroll** 打开设置窗口。
+
+![鼠标页：平滑度、速度加成和惯性滑动](images/screenshot-mouse.png)
 
 在设置窗口中：
 

@@ -8,9 +8,7 @@ SilkyScroll gives the mouse you already have the smooth, gliding scrolling of pr
 
 For Windows 10 and 11. A macOS version is included but **has not been tested on a real Mac yet**.
 
-![SilkyScroll settings: the Mouse tab with smoothness, speed boost and glide](docs/images/screenshot-mouse.png)
-
-**[▶ Watch the 10-second demo video](docs/images/demo.mp4)**
+![SilkyScroll in action: smooth scrolling, the speed boost and a glide in the "Try it here" list](docs/images/demo.png)
 
 ## What it does
 
@@ -76,6 +74,8 @@ SilkyScroll runs in the tray, near the clock. If you don't see its icon, select 
 - Right-click it for **Settings…**, **SilkyScroll on** (turn it on or off), **Profile** (switch profiles), **Start with Windows**, and **Exit**.
 
 You can also open the settings window from the Start menu: search for **SilkyScroll**.
+
+![The Mouse tab: smoothness, speed boost and glide](docs/images/screenshot-mouse.png)
 
 In the settings window:
 
