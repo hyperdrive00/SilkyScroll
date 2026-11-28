@@ -8,7 +8,7 @@ SilkyScroll 让你现有的鼠标也能拥有像罗技 MX Master 这类高端鼠
 
 适用于 Windows 10 和 11。仓库中也包含 macOS 版本，但**尚未在真实的 Mac 上测试过**。
 
-![SilkyScroll 演示：在“在这里试试”列表中平滑滚动、速度加成和惯性滑动](images/demo.png)
+![SilkyScroll 演示：在“在这里试试”列表中平滑滚动、速度加成和惯性滑动](images/demo.gif)
 
 ## 功能
 

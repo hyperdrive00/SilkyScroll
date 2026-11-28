@@ -8,7 +8,7 @@ SilkyScroll gives the mouse you already have the smooth, gliding scrolling of pr
 
 For Windows 10 and 11. A macOS version is included but **has not been tested on a real Mac yet**.
 
-![SilkyScroll in action: smooth scrolling, the speed boost and a glide in the "Try it here" list](docs/images/demo.png)
+![SilkyScroll in action: smooth scrolling, the speed boost and a glide in the "Try it here" list](docs/images/demo.gif)
 
 ## What it does
 
