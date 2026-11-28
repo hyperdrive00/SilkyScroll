@@ -1,0 +1,29 @@
+name: mac
+
+# Builds every push and pull request (the Mac version has not been tested on a real Mac yet).
+# Releases are made by release.yml when a v* tag is pushed.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build SilkyScroll.app
+        run: |
+          export BUILD_NUMBER="$GITHUB_RUN_NUMBER"
+          bash mac/build-app.sh
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SilkyScroll-mac
+          path: mac/build/SilkyScroll-mac.zip
+          if-no-files-found: error

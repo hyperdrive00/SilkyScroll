@@ -1,0 +1,15 @@
+# Build output
+windows/bin/
+mac/.build/
+mac/build/
+mac/dist/
+*.app/
+*.zip
+
+# Editors and OS files
+.vs/
+.vscode/
+*.user
+*.suo
+.DS_Store
+Thumbs.db

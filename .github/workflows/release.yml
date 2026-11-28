@@ -1,0 +1,94 @@
+name: Release
+
+# Push a tag such as v1.0.8 to publish that version on the Releases page:
+# both apps are built, the Windows self-tests run, and the release gets that version's notes from CHANGELOG.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches the app version
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}".TrimStart('v')
+          $m = Select-String -Path windows/src/Installer.cs -Pattern 'Version = "([^"]+)"'
+          $ver = $m.Matches[0].Groups[1].Value
+          if ($ver -ne $tag) { Write-Error "The tag is v$tag but windows/src/Installer.cs says $ver."; exit 1 }
+
+      - name: Build
+        shell: pwsh
+        run: ./windows/build.ps1
+
+      - name: Self-test
+        shell: pwsh
+        run: |
+          # Some checks measure timing; on a busy build machine a run is repeated once before failing.
+          $ok = $false
+          for ($i = 1; $i -le 2 -and -not $ok; $i++) {
+            $out = & ./windows/bin/SilkyScroll.exe --selftest | Out-String
+            Write-Output $out
+            $ok = ($LASTEXITCODE -eq 0)
+          }
+          if (-not $ok) { exit 1 }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: windows/bin/SilkyScroll.exe
+
+  mac:
+    runs-on: macos-latest
+    # Not tested on a real Mac yet: if the Mac build fails, the Windows release still goes out.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build SilkyScroll.app
+        run: |
+          export VERSION="${GITHUB_REF_NAME#v}"
+          export BUILD_NUMBER="$GITHUB_RUN_NUMBER"
+          bash mac/build-app.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: mac/build/SilkyScroll-mac.zip
+
+  release:
+    needs: [windows, mac]
+    if: ${{ always() && needs.windows.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Release notes from CHANGELOG.md
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          awk -v v="$v" '$0 == "## " v {on = 1; next} /^## / && on {exit} on' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "CHANGELOG.md has no '## $v' section." >&2; exit 1; fi
+          if [ ! -f dist/mac/SilkyScroll-mac.zip ]; then
+            printf '\n> The macOS build failed for this version, so only the Windows download is attached.\n' >> notes.md
+          fi
+          printf '\n> The macOS version has not been tested on a real Mac yet.\n' >> notes.md
+          cat notes.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: SilkyScroll ${{ github.ref_name }}
+          body_path: notes.md
+          files: |
+            dist/windows/SilkyScroll.exe
+            dist/mac/SilkyScroll-mac.zip
+          fail_on_unmatched_files: false

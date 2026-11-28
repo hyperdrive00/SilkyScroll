@@ -1,0 +1,38 @@
+name: Windows
+
+# Builds and tests every push and pull request. Releases are made by release.yml when a v* tag is pushed.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        shell: pwsh
+        run: ./windows/build.ps1
+
+      - name: Self-test
+        shell: pwsh
+        run: |
+          # Some checks measure timing; on a busy build machine a run is repeated once before failing.
+          $ok = $false
+          for ($i = 1; $i -le 2 -and -not $ok; $i++) {
+            $out = & ./windows/bin/SilkyScroll.exe --selftest | Out-String
+            Write-Output $out
+            $ok = ($LASTEXITCODE -eq 0)
+          }
+          if (-not $ok) { exit 1 }
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: SilkyScroll-windows
+          path: windows/bin/SilkyScroll.exe
