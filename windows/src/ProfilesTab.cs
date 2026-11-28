@@ -19,7 +19,7 @@ namespace SilkyScroll
         readonly ListView list;
         readonly Label status;
         readonly ToolTip tips;
-        readonly Button load, saveNew, update, rename, delete, export;
+        readonly Button load, saveNew, update, rename, delete, export, openFolder;
 
         public ProfilesTab(TrayApp app, Metrics m, Form owner, Action<Settings> reload, Func<bool> ensureApplied)
         {
@@ -64,11 +64,11 @@ namespace SilkyScroll
             delete = Add(row2, L.T("Delete…"), Delete);
             Button importButton = Add(row2, L.T("Import…"), Import);
             export = Add(row2, L.T("Export…"), Export);
-            Button folder = Add(row2, L.T("Open folder"), OpenFolder);
-            Info.Set(tips, L.F("Profiles are small text files in {0}. An exported profile also works in SilkyScroll for Mac.", Profiles.Folder), folder);
+            openFolder = Add(row2, L.T("Open folder"), OpenFolder);
+            Info.Set(tips, L.T("Opens your profiles folder. To keep your profiles in another folder, for example one that syncs between PCs, save a profile there."), saveNew);
             Info.Set(tips, L.T("Replace the selected profile with your current settings."), update);
             Info.Set(tips, L.T("Moves the profile to the Recycle Bin."), delete);
-            Info.Set(tips, L.T("Add a profile file, for example one exported on another PC or a Mac."), importButton);
+            Info.Set(tips, L.T("Load a profile file, for example one exported on another PC or a Mac. A file from another folder is copied into your profiles folder."), importButton);
             flow.Controls.Add(row1);
             flow.Controls.Add(row2);
         }
@@ -112,6 +112,7 @@ namespace SilkyScroll
                 if (string.Equals(name, keep, StringComparison.OrdinalIgnoreCase)) it.Selected = true;
             }
             list.EndUpdate();
+            Info.Set(tips, L.F("Profiles are small text files in {0}. An exported profile also works in SilkyScroll for Mac.", Profiles.Folder), openFolder);
             ShowStatus(s);
             UpdateButtons();
         }
@@ -160,17 +161,101 @@ namespace SilkyScroll
             return null;
         }
 
+        static string Filter { get { return L.T("SilkyScroll profile (*.ini)") + "|*.ini"; } }
+
+        // Open and save dialogs start in the profiles folder. When that is a folder of the user's own, the default
+        // folder is in the dialog's side bar, so it is easy to go back.
+        static void InProfilesFolder(FileDialog d)
+        {
+            string folder = Profiles.Folder;
+            try { Directory.CreateDirectory(folder); }
+            catch { folder = Profiles.DefaultFolder; } // for example a drive that is not plugged in
+            try
+            {
+                Directory.CreateDirectory(folder);
+                d.InitialDirectory = folder;
+                if (!Profiles.SameFolder(folder, Profiles.DefaultFolder))
+                {
+                    Directory.CreateDirectory(Profiles.DefaultFolder);
+                    d.CustomPlaces.Add(Profiles.DefaultFolder);
+                }
+            }
+            catch { }
+        }
+
+        // A Save dialog in the profiles folder. Saving in another folder keeps profiles there from now on.
         void SaveNew()
         {
             if (!ensureApplied()) return;
             string suggestion = L.T("My profile");
             for (int i = 2; Profiles.Exists(suggestion); i++) suggestion = L.F("My profile {0}", i);
-            string name = NamePrompt.Ask(owner, L.T("Save profile"), L.T("Name for the new profile:"), suggestion, n => NewNameProblem(n, null));
-            if (name == null) return;
-            if (!Try(() => Profiles.Save(name, app.SavedSettings))) return;
+            string file;
+            using (SaveFileDialog d = new SaveFileDialog())
+            {
+                d.Title = L.T("Save profile");
+                d.Filter = Filter;
+                d.DefaultExt = "ini";
+                d.AddExtension = true;
+                d.OverwritePrompt = true;
+                d.FileName = suggestion;
+                InProfilesFolder(d);
+                while (true)
+                {
+                    if (d.ShowDialog(owner) != DialogResult.OK) return;
+                    string problem = Profiles.Problem(ProfileName(d.FileName));
+                    if (problem == null) break;
+                    MessageBox.Show(owner, problem, owner.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    d.FileName = suggestion;
+                }
+                file = d.FileName;
+            }
+            string name = ProfileName(file), folder = Path.GetDirectoryName(Path.GetFullPath(file));
+            string path = Path.Combine(folder, name + ".ini");
+            // The dialog already asked about replacing the file it showed; ask again only if the name was tidied up.
+            if (!string.Equals(path, file, StringComparison.OrdinalIgnoreCase) && File.Exists(path)
+                && MessageBox.Show(owner, L.F("A profile named \"{0}\" already exists. Replace it?", name), owner.Text,
+                                   MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+
             Settings s = app.SavedSettings.Clone();
+            string oldFolder = Profiles.Folder;
+            bool moving = !Profiles.SameFolder(folder, oldFolder);
+            List<string> others = new List<string>();
+            bool bring = false;
+            if (moving)
+            {
+                foreach (string n in Profiles.Names()) if (!string.Equals(n, name, StringComparison.OrdinalIgnoreCase)) others.Add(n);
+                if (others.Count > 0)
+                {
+                    DialogResult r = MessageBox.Show(owner,
+                        L.F("From now on, SilkyScroll keeps your profiles in:\n{0}\n\nMove your other profiles ({1}) there too? If you choose No, they stay in {2} and are not listed.", folder, others.Count, oldFolder),
+                        owner.Text, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question);
+                    if (r == DialogResult.Cancel) return;
+                    bring = r == DialogResult.Yes;
+                }
+            }
+            if (!Try(() => Profiles.SaveTo(path, app.SavedSettings))) return;
+            if (moving)
+            {
+                s.ProfilesFolder = Profiles.SettingFor(folder);
+                if (bring)
+                {
+                    List<string> stayed = Profiles.Move(others, oldFolder, folder);
+                    if (stayed.Count > 0)
+                        MessageBox.Show(owner, L.F("{0} profiles were not moved, because the new folder already has profiles with those names: {1}. They are still in {2}.",
+                                                   stayed.Count, string.Join(", ", stayed.ToArray()), oldFolder),
+                                        owner.Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
             s.ActiveProfile = name;
             Changed(s);
+        }
+
+        // The profile name for a file: its name without ".ini".
+        static string ProfileName(string file)
+        {
+            string n = Path.GetFileName(file);
+            if (n.EndsWith(".ini", StringComparison.OrdinalIgnoreCase)) n = n.Substring(0, n.Length - 4);
+            return n.Trim();
         }
 
         void Update()
@@ -209,21 +294,30 @@ namespace SilkyScroll
             Changed(s);
         }
 
+        // An Open dialog in the profiles folder. The chosen profile is loaded; one from another folder is copied in first.
         void Import()
         {
+            if (!ensureApplied()) return;
+            string file;
             using (OpenFileDialog d = new OpenFileDialog())
             {
                 d.Title = L.T("Import a profile");
-                d.Filter = L.T("SilkyScroll profile (*.ini)") + "|*.ini|" + L.T("All files") + "|*.*";
+                d.Filter = Filter + "|" + L.T("All files") + "|*.*";
+                InProfilesFolder(d);
                 if (d.ShowDialog(owner) != DialogResult.OK) return;
-                string name = null;
-                if (!Try(() => name = Profiles.Import(d.FileName, n =>
-                    MessageBox.Show(owner, L.F("A profile named \"{0}\" already exists. Replace it?", n), owner.Text,
-                                    MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes))) return;
-                if (name == null) return;
-                reload(app.SavedSettings);
-                foreach (ListViewItem it in list.Items) it.Selected = string.Equals((string)it.Tag, name, StringComparison.OrdinalIgnoreCase);
+                file = d.FileName;
             }
+            string name = null;
+            if (Profiles.SameFolder(Path.GetDirectoryName(file), Profiles.Folder) && file.EndsWith(".ini", StringComparison.OrdinalIgnoreCase))
+                name = Path.GetFileNameWithoutExtension(file); // already one of the saved profiles
+            else if (!Try(() => name = Profiles.Import(file, n =>
+                         MessageBox.Show(owner, L.F("A profile named \"{0}\" already exists. Replace it?", n), owner.Text,
+                                         MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes))) return;
+            if (name == null) return;
+            if (!app.LoadProfile(name))
+                MessageBox.Show(owner, L.F("Could not load the profile \"{0}\".", name), owner.Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            reload(app.SavedSettings);
+            foreach (ListViewItem it in list.Items) it.Selected = string.Equals((string)it.Tag, name, StringComparison.OrdinalIgnoreCase);
         }
 
         void Export()

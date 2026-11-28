@@ -30,6 +30,7 @@ namespace SilkyScroll
         public TrayApp(ScrollEngine engine, InputHooks hooks, bool showSettings, bool preview = false)
         {
             Engine = engine;
+            Profiles.CustomFolder = engine.Settings.ProfilesFolder;
             this.hooks = hooks;
             this.preview = preview;
             invoker = new Control();
@@ -153,6 +154,7 @@ namespace SilkyScroll
         {
             beforePreview = null;
             Engine.Settings = s;
+            Profiles.CustomFolder = s.ProfilesFolder;
             pauseApps = s.PauseAppSet();
             if (hooks != null) hooks.Reconfigure();
             UpdateTray();

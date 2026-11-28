@@ -113,6 +113,7 @@ namespace SilkyScroll
         public int KnobUpKey = 0;
         public int KnobDownKey = 0;
         public string ActiveProfile = "";    // the saved profile loaded or saved last ("" = none)
+        public string ProfilesFolder = "";   // where profiles are kept: set by saving one in another folder ("" = %APPDATA%\SilkyScroll\profiles)
 
         // Closing the settings window: keep running in the tray (scrolling stays smooth) or quit.
         public bool CloseToTray = true;
@@ -269,6 +270,8 @@ namespace SilkyScroll
             if (ClassicApps == null) ClassicApps = "";
             if (PauseApps == null) PauseApps = "";
             if (ActiveProfile == null) ActiveProfile = "";
+            try { ProfilesFolder = string.IsNullOrWhiteSpace(ProfilesFolder) ? "" : Profiles.SettingFor(ProfilesFolder.Trim()); }
+            catch { ProfilesFolder = ""; } // not a usable path: back to the default folder
             if (KnobInput != "keys") KnobInput = "wheel";
             if (KnobDevice == null) KnobDevice = "";
             KnobDevice = KnobDevice.Trim();
