@@ -61,7 +61,7 @@ Get the latest version from the [Releases](../../releases) page. Each release li
 ### Install
 
 1. Download `SilkyScroll.exe` and double-click it.
-2. If Windows shows **Windows protected your PC**, select **More info**, then **Run anyway**. Windows shows this for programs that aren't signed with a paid certificate.
+2. If Windows shows **Windows protected your PC**, select **More info**, then **Run anyway**. Windows shows this for programs that aren't code-signed, or that few people have downloaded yet. Each release's notes say whether its download is signed; see the [code signing policy](#code-signing-policy).
 3. SilkyScroll asks whether to install it for your Windows user:
    - **Install** copies the program to your user folder and adds it to the Start menu and to **Windows Settings → Apps**. No administrator rights are needed. Tick **Start SilkyScroll when Windows starts** if you want that; it's off unless you tick it.
    - **Run without installing** runs it from where it is. You can install later in **Settings → General**.
@@ -207,6 +207,14 @@ windows\bin\SilkyScroll.exe --selftest | Out-String
 3. Commit, then tag and push: `git tag v1.0.9` and `git push origin main v1.0.9`.
 
 The **Release** workflow then builds Windows and macOS, runs the Windows self-tests, and publishes the release with that version's changelog notes and both downloads. It stops if the tag and the version in `Installer.cs` don't match.
+
+Once code signing is set up (the secret `SIGNPATH_API_TOKEN` and the variable `SIGNPATH_ORGANIZATION_ID` in the repository settings), the workflow also sends `SilkyScroll.exe` to SignPath and waits for you to approve the signing request there. Approve it within an hour. Without these settings, the release is built unsigned.
+
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)
+
+SilkyScroll has applied for free code signing through SignPath Foundation; until it is accepted, releases are not signed. Who may change and approve releases, what gets signed, and the privacy statement are in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
 
 ## License
 

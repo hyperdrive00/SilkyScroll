@@ -2,6 +2,12 @@
 
 Versions before 1.0.8 were not published. They are listed for reference.
 
+## 1.0.9
+
+- Windows: the program file now carries its name and version (in its Properties → Details).
+- Releases can be code-signed through SignPath Foundation; see the [code signing policy](CODE_SIGNING_POLICY.md). Each release's notes say whether its Windows download is signed.
+- The README demo is a GIF, so it plays on GitHub.
+
 ## 1.0.8
 
 First public release.

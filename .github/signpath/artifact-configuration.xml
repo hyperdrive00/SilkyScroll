@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for SilkyScroll. Paste it into the SignPath project's artifact configuration.
+  The Release workflow uploads windows/bin/SilkyScroll.exe as a GitHub artifact (a zip) and passes the release
+  version as the "version" parameter; the signed file must say product name "SilkyScroll" and that version
+  (windows/src/AssemblyInfo.cs sets both).
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file-set product-name="SilkyScroll" product-version="${version}">
+      <include path="SilkyScroll.exe" />
+      <for-each>
+        <authenticode-sign />
+      </for-each>
+    </pe-file-set>
+  </zip-file>
+</artifact-configuration>

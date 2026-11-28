@@ -1,17 +1,26 @@
 name: Release
 
-# Push a tag such as v1.0.8 to publish that version on the Releases page:
+# Push a tag such as v1.0.9 to publish that version on the Releases page:
 # both apps are built, the Windows self-tests run, and the release gets that version's notes from CHANGELOG.md.
+#
+# Code signing (see CODE_SIGNING_POLICY.md): once the repository has the secret SIGNPATH_API_TOKEN and the
+# variable SIGNPATH_ORGANIZATION_ID, the Windows exe is sent to SignPath Foundation and the job waits until an
+# approver approves the signing request in SignPath. Without them, the release is built unsigned as before.
 on:
   push:
     tags: ['v*']
 
 permissions:
   contents: write
+  actions: read   # lets SignPath fetch the unsigned build from this run
 
 jobs:
   windows:
     runs-on: windows-latest
+    outputs:
+      signed: ${{ steps.pick.outputs.signed }}
+    env:
+      SIGNPATH_ENABLED: ${{ secrets.SIGNPATH_API_TOKEN != '' && vars.SIGNPATH_ORGANIZATION_ID != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -22,6 +31,7 @@ jobs:
           $m = Select-String -Path windows/src/Installer.cs -Pattern 'Version = "([^"]+)"'
           $ver = $m.Matches[0].Groups[1].Value
           if ($ver -ne $tag) { Write-Error "The tag is v$tag but windows/src/Installer.cs says $ver."; exit 1 }
+          Add-Content $env:GITHUB_ENV "APP_VERSION=$ver"
 
       - name: Build
         shell: pwsh
@@ -39,10 +49,49 @@ jobs:
           }
           if (-not $ok) { exit 1 }
 
+      - name: Upload the unsigned build for signing
+        id: unsigned
+        if: env.SIGNPATH_ENABLED == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned
+          path: windows/bin/SilkyScroll.exe
+
+      - name: Sign with SignPath Foundation (waits for approval)
+        if: env.SIGNPATH_ENABLED == 'true'
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'silkyscroll' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600   # approve the request in SignPath within an hour
+          output-artifact-directory: signed
+          parameters: |
+            version: ${{ toJSON(env.APP_VERSION) }}
+
+      - name: Pick the build to release
+        id: pick
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          if (Test-Path signed/SilkyScroll.exe) {
+            Copy-Item signed/SilkyScroll.exe out/
+            $sig = Get-AuthenticodeSignature out/SilkyScroll.exe
+            Write-Output "Signature: $($sig.Status), signer: $($sig.SignerCertificate.Subject)"
+            Add-Content $env:GITHUB_OUTPUT "signed=true"
+          } else {
+            Copy-Item windows/bin/SilkyScroll.exe out/
+            Write-Output "Not signed (SignPath is not set up in this repository yet)."
+            Add-Content $env:GITHUB_OUTPUT "signed=false"
+          }
+
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: windows/bin/SilkyScroll.exe
+          path: out/SilkyScroll.exe
 
   mac:
     runs-on: macos-latest
@@ -74,6 +123,8 @@ jobs:
           path: dist
 
       - name: Release notes from CHANGELOG.md
+        env:
+          SIGNED: ${{ needs.windows.outputs.signed }}
         run: |
           v="${GITHUB_REF_NAME#v}"
           awk -v v="$v" '$0 == "## " v {on = 1; next} /^## / && on {exit} on' CHANGELOG.md > notes.md
@@ -82,6 +133,12 @@ jobs:
             printf '\n> The macOS build failed for this version, so only the Windows download is attached.\n' >> notes.md
           fi
           printf '\n> The macOS version has not been tested on a real Mac yet.\n' >> notes.md
+          if [ "$SIGNED" = "true" ]; then
+            printf '\n**[Code signing policy](CODE_SIGNING_POLICY.md):** Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)\n' >> notes.md
+          else
+            printf '\n**[Code signing policy](CODE_SIGNING_POLICY.md):** this Windows download is not code-signed yet, so Windows may show "Windows protected your PC". Select **More info**, then **Run anyway**.\n' >> notes.md
+          fi
+          sed -i "s#(CODE_SIGNING_POLICY.md)#(https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CODE_SIGNING_POLICY.md)#" notes.md
           cat notes.md
 
       - uses: softprops/action-gh-release@v2

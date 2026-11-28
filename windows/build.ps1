@@ -44,4 +44,4 @@ if ($Install -or ($Restart -and (Test-Path $installed))) {
     if ($p.ExitCode -ne 0) { throw "Install failed." }
     Write-Host "Installed to $installed and started in the tray."
 }
-elseif ($Restart) { Start-Process $exe -ArgumentList '--takeover'; Write-Host "Started SilkyScroll." }
+elseif ($Restart) { Start-Process $exe -ArgumentList '--takeover', '--tray'; Write-Host "Started SilkyScroll in the tray (not installed; no install question)." }

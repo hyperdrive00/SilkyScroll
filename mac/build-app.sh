@@ -1,12 +1,12 @@
 #!/bin/bash
 # Builds SilkyScroll.app (universal: Apple silicon + Intel), signs it ad hoc and zips it.
-#   bash mac/build-app.sh                 version 1.0.8
+#   bash mac/build-app.sh                 version 1.0.9
 #   VERSION=1.2.3 bash mac/build-app.sh   another version (a leading "v" is dropped)
 # Output: mac/build/SilkyScroll.app and mac/build/SilkyScroll-mac.zip
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="${VERSION:-1.0.8}"
+VERSION="${VERSION:-1.0.9}"
 VERSION="${VERSION#v}"
 BUILD_NUMBER="${BUILD_NUMBER:-1}"
 OUT=build

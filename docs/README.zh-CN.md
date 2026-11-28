@@ -61,7 +61,7 @@ SilkyScroll 让你现有的鼠标也能拥有像罗技 MX Master 这类高端鼠
 ### 安装
 
 1. 下载 `SilkyScroll.exe` 并双击运行。
-2. 如果 Windows 显示“Windows 已保护你的电脑”，请点“更多信息”，再点“仍要运行”。没有用付费证书签名的程序都会出现这个提示。
+2. 如果 Windows 显示“Windows 已保护你的电脑”，请点“更多信息”，再点“仍要运行”。没有代码签名、或下载的人还不多的程序都会出现这个提示。每个版本的说明都会写明它的下载是否已签名；见[代码签名策略（Code signing policy）](#代码签名策略code-signing-policy)。
 3. SilkyScroll 会询问是否为当前 Windows 用户安装：
    - **安装**：把程序复制到你的用户文件夹，并添加到开始菜单和“Windows 设置 → 应用”。不需要管理员权限。如果需要开机启动，请勾选“Windows 启动时运行 SilkyScroll”；不勾选就不会开机启动。
    - **不安装，直接运行**：从当前位置运行。以后可以在“设置 → 通用”中安装。
@@ -193,6 +193,16 @@ windows\bin\SilkyScroll.exe --selftest | Out-String
 3. 提交后打标签并推送：`git tag v1.0.9`，然后 `git push origin main v1.0.9`。
 
 随后 **Release** 工作流会构建 Windows 和 macOS 版本，运行 Windows 自检，并发布带有该版本更新说明和两个下载文件的版本。如果标签和 `Installer.cs` 中的版本号不一致，它会停止。
+
+设置好代码签名后（在仓库设置中添加 secret `SIGNPATH_API_TOKEN` 和变量 `SIGNPATH_ORGANIZATION_ID`），工作流还会把 `SilkyScroll.exe` 发送到 SignPath，并等待你在那里批准签名请求。请在一小时内批准。没有这些设置时，发布的版本不签名。
+
+## 代码签名策略（Code signing policy）
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)
+
+（由 SignPath.io 免费提供代码签名，证书由 SignPath Foundation 颁发。）
+
+SilkyScroll 已申请通过 SignPath Foundation 免费进行代码签名；在获得批准之前，发布的版本不签名。谁可以修改和批准发布、哪些文件会被签名，以及隐私声明，请见 [CODE_SIGNING_POLICY.md](../CODE_SIGNING_POLICY.md)（英文）。
 
 ## 许可证
 

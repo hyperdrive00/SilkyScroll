@@ -15,7 +15,7 @@ namespace SilkyScroll
     // Settings stay in %APPDATA%\SilkyScroll (uninstalling keeps them).
     internal static class Installer
     {
-        public const string Version = "1.0.8";
+        public const string Version = "1.0.9";
         public const string InstanceMutex = @"Local\SilkyScroll.Instance";
         public const string ShowEvent = @"Local\SilkyScroll.Show";
         public const string ExitEvent = @"Local\SilkyScroll.Exit";
